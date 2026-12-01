@@ -1,5 +1,5 @@
 // Guarda a app para funcionar sem internet. Não guarda dados pessoais: esses ficam cifrados no localStorage.
-const VERSION = "contas-v26";
+const VERSION = "contas-v27";
 const SHELL = [
   "./",
   "index.html",
