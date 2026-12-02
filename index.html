@@ -21,7 +21,7 @@
 /* Layout: one column ledger — import strip, KPIs, monthly chart + category breakdown side by side, then the movement table */
 :root{
   --bg:#f3f5f1; --surface:#ffffff; --fg:#1d2420; --muted:#5f6b63; --line:#dde3dc;
-  --accent:#2f6f4f; --accent-2:#d8892b;
+  --accent:#2f6f4f; --accent-2:#d8892b; --accent-3:#3a6ea5;
   --pos:#2d7a46; --neg:#b4452f; --chip:#e9eee8;
   --display:ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --body:-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
@@ -30,7 +30,7 @@
 }
 @media (prefers-color-scheme: dark){ :root{
   --bg:#141a16; --surface:#1c241f; --fg:#e6ebe6; --muted:#9aa79e; --line:#2c3730;
-  --accent:#5fb48a; --accent-2:#eba553; --pos:#6cc38a; --neg:#ec8a74; --chip:#26302a; color-scheme:dark }}
+  --accent:#5fb48a; --accent-2:#eba553; --accent-3:#7fa9dc; --pos:#6cc38a; --neg:#ec8a74; --chip:#26302a; color-scheme:dark }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
@@ -91,7 +91,7 @@ button:disabled{opacity:.55;cursor:default}
 .drop small{color:var(--muted)}
 /* o campo de ficheiro fica invisível por cima do botão: o Safari (sobretudo nas apps da Dock) nem sempre abre o seletor a partir de um campo com display:none */
 .drop input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
-.ca{--src:var(--accent)} .cf{--src:var(--accent-2)}
+.ca{--src:var(--accent)} .cf{--src:var(--accent-2)} .rv{--src:var(--accent-3)}
 .catrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)} .catrow:first-child{border-top:0} .catrow .sw{width:12px;height:12px;border-radius:3px;flex:none} .catrow .nm{flex:1;min-width:0;overflow-wrap:anywhere} .catrow .ov{margin-left:6px}
 .imp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)} .imp:first-child{border-top:0} .imp small{display:block;color:var(--muted);word-break:break-all}
 .prompt{margin:0;padding:10px 12px;border-radius:8px;background:var(--chip);color:var(--fg);font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
@@ -167,6 +167,7 @@ td select{padding:3px 6px;font-size:.82rem;max-width:170px}
 .src{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .src.ca{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .src.cf{background:color-mix(in srgb,var(--accent-2) 18%,transparent);color:var(--accent-2)}
+.src.rv{background:color-mix(in srgb,var(--accent-3) 18%,transparent);color:var(--accent-3)}
 .ov{font-size:.7rem;color:var(--muted)}
 @media (max-width:600px){
   table thead{display:none}
@@ -228,7 +229,7 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
   <header class="top">
     <div>
       <h1>Livro de Contas</h1>
-      <p class="sub">Conta Crédito Agrícola e cartão refeição Coverflex. Dados cifrados, guardados só neste dispositivo.</p>
+      <p class="sub">Conta Crédito Agrícola, Revolut e cartão refeição Coverflex. Dados cifrados, guardados só neste dispositivo.</p>
     </div>
     <div class="toolbar">
       <label class="label" for="period">Período</label>
@@ -253,6 +254,12 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
       <span class="t-touch"><b>Importar extrato Crédito Agrícola</b><small>Toca para escolher o PDF do extrato mensal</small></span>
       <input type="file" id="fileCA" accept=".pdf,application/pdf,.csv,.txt,.xls,.xlsx,text/csv" multiple>
     </label>
+    <label class="drop rv" id="dropRV">
+      <span class="dot">RV</span>
+      <span class="t-desk"><b>Arrasta para aqui o extrato do Revolut</b><small>PDF do extrato mensal · ou copia (⌘C) e cola (⌘V)</small></span>
+      <span class="t-touch"><b>Importar extrato Revolut</b><small>Toca para escolher o PDF do extrato mensal</small></span>
+      <input type="file" id="fileRV" accept=".pdf,application/pdf" multiple>
+    </label>
     <label class="drop cf" id="dropCF">
       <span class="dot">CF</span>
       <span class="t-desk"><b>Arrasta para aqui o CSV da Coverflex</b><small>CSV exportado da Coverflex · ou copia (⌘C) e cola (⌘V)</small></span>
@@ -267,7 +274,7 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
     <div class="panel">
       <div class="panel-h">
         <h2>Despesas por mês</h2>
-        <div class="legend"><span><i style="background:var(--accent)"></i>Conta CA</span><span><i style="background:var(--accent-2)"></i>Refeição</span><span><i style="background:none;border-top:2px solid var(--pos);height:0;border-radius:0"></i>Receitas</span></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>CA e Revolut</span><span><i style="background:var(--accent-2)"></i>Refeição</span><span><i style="background:none;border-top:2px solid var(--pos);height:0;border-radius:0"></i>Receitas</span></div>
       </div>
       <div class="chart" id="chart"></div>
       <div class="subviz">
@@ -287,7 +294,7 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
     <div class="filters">
       <input type="search" id="q" placeholder="Procurar descrição ou comentário…" aria-label="Procurar">
       <select id="fCat" aria-label="Categoria"></select>
-      <select id="fSrc" aria-label="Origem"><option value="">Todas as origens</option><option value="ca">Conta CA</option><option value="cf">Coverflex</option></select>
+      <select id="fSrc" aria-label="Origem"><option value="">Todas as origens</option><option value="ca">Conta CA</option><option value="rv">Revolut</option><option value="cf">Coverflex</option></select>
       <button class="primary" id="addBtn" type="button">Adicionar movimento</button>
       <button class="danger" id="delShown" type="button">Apagar estes movimentos</button>
     </div>
@@ -342,6 +349,7 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
       <summary>Como exportar os extratos</summary>
       <div class="help" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
         <p style="margin:0"><b>Crédito Agrícola:</b> importa o PDF do extrato mensal (Extracto Integrado) tal como o recebes do banco. A app confere os movimentos com os saldos do extrato e, se não baterem certo, não importa nada.</p>
+        <p style="margin:0"><b>Revolut:</b> importa o PDF do extrato mensal tal como o recebes. Só entram os movimentos da conta em euros; as passagens de dinheiro para as poupanças (e o que acontece dentro delas) ficam de fora. A app confere os movimentos com os saldos do extrato e, se não baterem certo, não importa nada.</p>
         <p style="margin:0"><b>Coverflex:</b> pede o ficheiro ao assistente da Coverflex com o texto abaixo, um mês completo de cada vez (como o extrato do CA), e importa o CSV que ele gerar. Importa os meses por ordem: o valor de cada movimento é calculado a partir do saldo do anterior, por isso o primeiro movimento de um mês só tem valor se o mês anterior já estiver importado.</p>
         <label class="field" style="max-width:240px"><span>Mês a exportar</span><select id="cfMonth"></select></label>
         <pre class="prompt" id="cfPrompt"></pre>
@@ -365,7 +373,7 @@ dialog p{margin:0;color:var(--muted);font-size:.9rem}
     <label class="field"><span>Data</span><input type="date" id="aDate"></label>
     <label class="field"><span>Tipo</span><select id="aKind"><option value="-1">Despesa</option><option value="1">Receita</option></select></label>
     <label class="field"><span>Valor (€)</span><input type="text" id="aAmt" inputmode="decimal" placeholder="12,50" autocomplete="off"></label>
-    <label class="field"><span>Origem</span><select id="aSrc"><option value="ca">Conta CA</option><option value="cf">Coverflex</option></select></label>
+    <label class="field"><span>Origem</span><select id="aSrc"><option value="ca">Conta CA</option><option value="rv">Revolut</option><option value="cf">Coverflex</option></select></label>
     <label class="field wide"><span>Descrição</span><input type="text" id="aDesc" maxlength="120" autocomplete="off" placeholder="Ex.: jantar com amigos (dinheiro)"></label>
     <label class="field wide"><span>Categoria</span><select id="aCat"></select></label>
     <label class="field wide"><span>Comentário (opcional)</span><input type="text" id="aNote" maxlength="300" autocomplete="off"></label>
@@ -497,6 +505,7 @@ $("authForm").addEventListener("submit", async e=>{
       }
       failures=0; session={key, meta:{user:v.user, salt:v.salt, iter:v.iter}}; state=data;
       if(!state.cats){ state.rules = Object.assign(defaultRules(), state.rules||{}); if((state.rulesV||1)<RULES_V) upgradeRules(); state.cats=defaultCats(); save(); }
+      if((state.rulesV||1)<RULES_V){ upgradeRules(); save(); }
       let recolor=false; for(const c of state.cats) if(c.orig && OLD_COLORS[c.orig]===c.c){ c.c=CATS.find(x=>x.k===c.orig).c; recolor=true; }
       if(recolor) save();
       startApp();
@@ -590,7 +599,7 @@ const today = () => { const n=new Date(); return iso(n.getFullYear(),n.getMonth(
 /* Palavras-chave acrescentadas depois da primeira versão. Contas antigas recebem-nas uma vez,
    ao abrir; não voltam a ser acrescentadas se as apagares. Transferências de e para pessoas
    contam: as enviadas em "MB WAY / Pessoas", as recebidas em Rendimentos. */
-const RULES_V = 2;
+const RULES_V = 3;
 const RULES_ADDED = {
   "Rendimentos": "ips, trf credito",
   "Supermercado": "p d go",
@@ -599,14 +608,25 @@ const RULES_ADDED = {
   "MB WAY / Pessoas": "trf imediata",
   "Transferências": "revolut, xtb, xtb spolka"
 };
+// versão 3: descrições do extrato do Revolut
+const RULES_ADDED_3 = {
+  "Transportes": "alsa",
+  "MB WAY / Pessoas": "transferencia imediata",
+  "Transferências": "carregamento com cartao, carregamento de xtb"
+};
+const RULES_BY_V = [[2, RULES_ADDED], [3, RULES_ADDED_3]];
 const RULES_REMOVED = ["at -"];
 const splitKw = v => String(v??"").split(",").map(s=>s.trim()).filter(Boolean);
-function defaultRules(){ return Object.fromEntries(CATS.map(c=>[c.k, [...splitKw(c.kw), ...splitKw(RULES_ADDED[c.k])].join(", ")])); }
+function defaultRules(){ return Object.fromEntries(CATS.map(c=>[c.k, [...splitKw(c.kw), ...RULES_BY_V.flatMap(([,r])=>splitKw(r[c.k]))].join(", ")])); }
 function upgradeRules(){
   if((state.rulesV||1)>=RULES_V) return;
   const have=new Set(Object.values(state.rules).flatMap(v=>splitKw(v).map(clean)));
   for(const k in state.rules) state.rules[k]=splitKw(state.rules[k]).filter(s=>!RULES_REMOVED.includes(s)).join(", ");
-  for(const [k,add] of Object.entries(RULES_ADDED)){
+  // com categorias, as palavras novas vão para a categoria com esse nome de origem, mesmo que tenha mudado de nome
+  const nameOf=o=>{ const c=(state.cats||[]).find(c=>c.orig===o && !c.biz); return state.cats ? c&&c.k : o; };
+  const from=state.rulesV||1;
+  for(const [o,add] of RULES_BY_V.filter(([v])=>v>from).flatMap(([,r])=>Object.entries(r))){
+    const k=nameOf(o); if(!k) continue;
     const extra=splitKw(add).filter(s=>!have.has(clean(s)));
     if(extra.length) state.rules[k]=[...splitKw(state.rules[k]), ...extra].join(", ");
   }
@@ -807,6 +827,61 @@ function caStatementToTx(lines){
   return res;
 }
 
+/* Extrato mensal do Revolut em PDF (o que chega por email, com todas as moedas). Só conta a parte
+   "Operações da conta" do extrato em EUR: as poupanças (subcontas) e as outras moedas ficam de fora.
+   As passagens de e para as poupanças ("Para EUR Viagens", "De EUR Fundo de Emergência") entram na
+   conferência dos saldos mas não são importadas. Cada linha traz o saldo depois do movimento; o valor
+   tem de bater com a diferença de saldos, e o saldo final com o do resumo. */
+const isRevolutStatement = lines => lines.slice(0,12).some(l=>/Revolut/i.test(l.text)) && lines.some(l=>/^Opera[çc][õo]es da conta de/i.test(l.text));
+const RV_NUM="-?\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})*,\\d{2}";
+const RV_DATE=/^\d{2}\/\d{2}\/\d{4}$/;
+const rvNum = s => parseNumber(String(s).replace(/[   ]/g,""));
+const RV_POCKET=/^(Para|De) [A-Z]{3} \S/; // movimentos de e para as poupanças
+const RV_DETAIL=/^(Poupan[çc]as criadas|s criadas|Para:|De:|Cart[ãa]o:|Refer[êe]ncia:|Ref\.?:|TANB|Juros|Imposto|Taxa|Comiss[ãa]o:|Câmbio|Cambio)/i;
+function revolutStatementToTx(lines){
+  let eur=false, inTx=false, opening=null, closing=null, bal=null, bad=0, last=null, cols=null, period=null;
+  const out=[];
+  for(const l of lines){
+    const t=l.text;
+    if(/^Extrato de [A-Z]{3}$/.test(t)){ eur = t==="Extrato de EUR"; if(!eur) inTx=false; continue; }
+    if(!eur) continue;
+    let m=t.match(new RegExp(`^Conta \\(Conta Corrente\\) (${RV_NUM})€ (${RV_NUM})€ (${RV_NUM})€ (${RV_NUM})€$`));
+    if(m && opening===null){ opening=rvNum(m[1]); closing=rvNum(m[4]); continue; }
+    if(/^Opera[çc][õo]es da conta de/i.test(t)){ inTx=true; period=t; last=null; continue; }
+    if(/^Opera[çc][õo]es /i.test(t)){ inTx=false; last=null; continue; }
+    if(!inTx) continue;
+    // cabeçalho da tabela (repete-se em cada página): dá as colunas
+    if(l.items.some(i=>/^Descri[çc][ãa]o$/.test(i.s)) && l.items.some(i=>/retirado/i.test(i.s))){
+      const x=re=>(l.items.find(i=>re.test(i.s))||{}).x;
+      cols={desc:x(/^Descri/), out:x(/retirado/), in:x(/recebido/)}; last=null; continue;
+    }
+    const it=l.items;
+    if(cols && it.length>=2 && RV_DATE.test(it[0].s.trim()) && RV_DATE.test(it[1].s.trim())){
+      const money=it.slice(2).filter(i=>i.x>=cols.out-5 && new RegExp(`^${RV_NUM}€$`).test(i.s.replace(/\s+/g," ").trim()));
+      if(money.length<2) continue; // linhas sem saldo (por exemplo pendentes) não entram
+      const amtItem=money[money.length-2], nb=rvNum(money[money.length-1].s.replace("€","")), amt=rvNum(amtItem.s.replace("€",""));
+      const sign = amtItem.x < (cols.in ?? Infinity)-5 ? -1 : 1, amount=round2(sign*amt);
+      if(bal===null) bal = opening!==null ? opening : round2(nb-amount);
+      if(Math.abs(round2(bal+amount)-nb)>0.005) bad++;
+      bal=nb;
+      const [d,mo,y]=it[0].s.trim().split("/");
+      const desc=it.slice(2).filter(i=>i.x<cols.out-5).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
+      last={date:iso(+y,+mo,+d), amount, desc, source:"rv", page:l.page, y:l.y, x:cols.desc, pocket:RV_POCKET.test(desc), extra:0};
+      out.push(last); continue;
+    }
+    // descrições longas continuam na linha de baixo, na coluna da descrição; os detalhes a cinzento ficam de fora
+    if(last && l.page===last.page && last.y-l.y<16 && last.extra<2 && it[0].x<last.x+8 && it.every(i=>i.x<cols.out-5) && !RV_DETAIL.test(t)){
+      last.desc=(last.desc+" "+t).trim(); last.y=l.y; last.extra++;
+    } else last=null;
+  }
+  if(!period) throw new Error("não encontrei as operações da conta em EUR do extrato do Revolut.");
+  if(!out.length) return Object.assign([], {closing:null});
+  if(bad || (closing!==null && Math.abs(closing-bal)>0.005)) throw new Error("os saldos do extrato do Revolut não batem certo com os movimentos lidos, por isso não importei nada.");
+  const res=out.filter(t=>!t.pocket).map(({page,y,x,pocket,extra,...t})=>({...t, desc:t.desc||"Revolut"}));
+  res.pockets=out.length-res.length;
+  return res;
+}
+
 /* Exportação CSV da Coverflex, pedida ao assistente da Coverflex. O formato varia de pedido para pedido
    (nomes de colunas, movement_id presente ou não), mas traz sempre a data/hora e o saldo depois de cada
    movimento. Cada movimento é identificado por data/hora ao milissegundo + saldo, para que ficheiros em
@@ -885,7 +960,14 @@ async function importFiles(files, source){
   for(const f of files){
     try{
       if(/\.pdf$/i.test(f.name) || f.type==="application/pdf"){
-        const ca=caStatementToTx(await pdfLines(f)); fresh.push(...assignIds(ca)); closings.push(ca.closing);
+        const lines=await pdfLines(f);
+        if(isRevolutStatement(lines)){
+          const rv=revolutStatementToTx(lines);
+          if(!rv.length) errs.push(`${f.name}: o extrato do Revolut não tem movimentos na conta.`);
+          fresh.push(...assignIds(rv));
+          continue;
+        }
+        const ca=caStatementToTx(lines); fresh.push(...assignIds(ca)); closings.push(ca.closing);
         continue;
       }
       const rows=await readFile(f);
@@ -1020,7 +1102,7 @@ function render(){
 function niceStep(max){ const raw=max/3, p=Math.pow(10,Math.floor(Math.log10(raw||1))), n=raw/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
 function renderChart(tx,months){
   const data=months.slice(-12).map(m=>{ const r=tx.filter(t=>t.m===m&&!isExcl(t.cat));
-    return {m, ca:-r.filter(t=>t.source==="ca"&&t.amount<0).reduce((s,t)=>s+t.amount,0), cf:-r.filter(t=>t.source==="cf"&&t.amount<0).reduce((s,t)=>s+t.amount,0), inc:r.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0)}; });
+    return {m, ca:-r.filter(t=>t.source!=="cf"&&t.amount<0).reduce((s,t)=>s+t.amount,0), cf:-r.filter(t=>t.source==="cf"&&t.amount<0).reduce((s,t)=>s+t.amount,0), inc:r.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0)}; });
   const el=$("chart");
   if(!data.length){ el.innerHTML=`<div class="empty" style="width:100%;align-self:center">O gráfico aparece quando importares movimentos.</div>`; return; }
   const max0=Math.max(...data.map(d=>Math.max(d.ca+d.cf,d.inc)),1), step=niceStep(max0), top=Math.ceil(max0/step)*step, H=198;
@@ -1100,7 +1182,7 @@ function renderTable(cur){
   $("rows").innerHTML= rows.length? shown.map((t,i)=>`<tr>
     <td class="num">${t.date.split("-").reverse().join("/")}</td>
     <td class="desc">${esc(t.desc)}${t.parent?`<span class="part">parte ${t.part+1}/${t.parts}</span>`:""}${notes[t.id]?`<span class="note">${esc(notes[t.id])}</span>`:""}</td>
-    <td><span class="src ${t.source}">${t.source==="ca"?"Conta CA":"Coverflex"}</span>${t.manual?' <span class="ov">à mão</span>':''}</td>
+    <td><span class="src ${t.source}">${SRC_LABEL[t.source]||t.source}</span>${t.manual?' <span class="ov">à mão</span>':''}</td>
     <td><select data-i="${i}" aria-label="Categoria">${opts}</select>${state.overrides[t.id]===t.cat?' <span class="ov">manual</span>':''}</td>
     <td class="amt num" style="color:${t.amount<0?'var(--fg)':'var(--pos)'}">${fmt(t.amount)}</td>
     <td class="acts"><button class="rowdel${notes[t.id]?" has":""}" type="button" data-n="${i}" title="${notes[t.id]?"Editar comentário":"Escrever comentário"}" aria-label="Comentário">${ICON.note}</button><button class="rowdel${t.parent?" has":""}" type="button" data-s="${i}" title="${t.parent?"Editar divisão":"Dividir em partes"}" aria-label="Dividir">${ICON.split}</button><button class="rowdel" type="button" data-d="${i}" title="Apagar este movimento" aria-label="Apagar este movimento">✕</button></td></tr>`).join("")
@@ -1378,7 +1460,7 @@ $("loadSample").onclick=async()=>{ state.tx=sampleData(); state.sample=true; awa
 $("clearSample").onclick=async()=>{ state.tx=[]; state.overrides={}; state.sample=false; await save(); period="all"; render(); toast("Exemplo removido."); };
 $("saveRules").onclick=async()=>{ document.querySelectorAll("#rulegrid textarea").forEach(t=>state.rules[t.dataset.k]=t.value); await save(); render(); toast("Regras guardadas e aplicadas."); };
 $("resetRules").onclick=async()=>{ const d=defaultRules(); state.rules=Object.fromEntries(cats().map(c=>[c.k, c.orig?d[c.orig]||"":""])); state.mine=[]; state.rulesV=RULES_V; await save(); renderRules(); render(); toast("Regras repostas."); };
-[["fileCA","dropCA","ca"],["fileCF","dropCF","cf"]].forEach(([fi,dz,src])=>{
+[["fileCA","dropCA","ca"],["fileRV","dropRV","rv"],["fileCF","dropCF","cf"]].forEach(([fi,dz,src])=>{
   $(fi).onchange=e=>{ importFiles([...e.target.files],src); e.target.value=""; };
   const d=$(dz);
   d.ondragover=e=>{ e.preventDefault(); d.classList.add("over"); };
@@ -1386,7 +1468,7 @@ $("resetRules").onclick=async()=>{ const d=defaultRules(); state.rules=Object.fr
   d.ondrop=e=>{ e.preventDefault(); d.classList.remove("over"); importFiles([...e.dataTransfer.files],src); };
 });
 // Ficheiros copiados no Finder (⌘C) e colados na app (⌘V). Nas apps da Dock o Safari não abre o seletor de
-// ficheiros, por isso arrastar e colar são as alternativas. O PDF do CA e o CSV da Coverflex são reconhecidos pelo conteúdo.
+// ficheiros, por isso arrastar e colar são as alternativas. Os PDFs do CA e do Revolut e o CSV da Coverflex são reconhecidos pelo conteúdo.
 document.addEventListener("paste",e=>{
   const files=[...((e.clipboardData&&e.clipboardData.files)||[])];
   if(!session || !files.length) return;
@@ -1394,6 +1476,7 @@ document.addEventListener("paste",e=>{
   importFiles(files,"ca");
 });
 
+const SRC_LABEL={ca:"Conta CA", rv:"Revolut", cf:"Coverflex"};
 function sampleData(){
   const out=[], now=new Date();
   const rnd=(a,b,s)=>{ const x=Math.sin(s*9301+49297)*233280; return a+(x-Math.floor(x))*(b-a); };
